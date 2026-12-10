@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const deg = THREE.MathUtils.degToRad;
 
-const BASE_COLOR = 0x091429;
+const BASE_COLOR = 0x8e1019;
 
 // Materials
 const navy = new THREE.MeshStandardMaterial({ color: BASE_COLOR, roughness: 0.4 });
@@ -86,8 +86,8 @@ export function createGlobe(scene, renderer) {
   scene.add(makeRing(SNOW_RADIUS, SNOW_RADIUS + 0.7, 1.0, GROUND_Y - 1.0 / 2, gold));
 
   // ----- Metro band -----
-  scene.add(makeRing(SNOW_RADIUS -0.2, SNOW_RADIUS + 0.4, 0.65, -14.2, navy));     // rim above the windows
-  scene.add(makeRing(SNOW_RADIUS, SNOW_RADIUS + 0.4, 0.65, -17.9, navy));  // rim below the windows
+  scene.add(makeRing(SNOW_RADIUS -0.2, SNOW_RADIUS + 0.4, 0.65, -14.2, gold));     // rim above the windows
+  scene.add(makeRing(SNOW_RADIUS, SNOW_RADIUS + 0.4, 0.65, -17.9, gold));  // rim below the windows
 
   // wall pieces (the gaps between them are the windows)
   const wallMaterial = new THREE.MeshStandardMaterial({ color: BASE_COLOR, roughness: 0.4, side: THREE.DoubleSide });

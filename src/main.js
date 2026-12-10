@@ -81,11 +81,12 @@ renderer.setAnimationLoop(() => {
   overlay.setNight(dayNight.t);
   clouds.update(dt);
   clouds.setNight(dayNight.t);
-    santa.setNight(dayNight.t);
+  santa.setNight(dayNight.t);
+  explore.setNight(dayNight.t);
   santa.update(dt);
 
   // les autres découvertes
-  if (overlay.wipedShare() > 0.3) explore.complete('wipe');
+  if (overlay.wipedShare() > 0.3) { explore.show(); explore.complete('wipe'); }
   if (dayNight.t > 0.9) explore.complete('night');
   if (metro.stopRequested) explore.complete('metro');
   bloom.render();
