@@ -2,7 +2,7 @@
 
 Projet pour le défi **Festive.js** de l'AGEEI : une boule à neige interactive avec le campus des sciences de l'UQAM en voxels et le métro qui circule dans le socle.
 
-🔗 **Démo en ligne :** _(lien à ajouter)_
+🔗 **Démo en ligne :** [_(Hosted on Netlif)_](https://thunderous-moonbeam-28e3a4.netlify.app/)
 
 ## Fonctionnalités
 
