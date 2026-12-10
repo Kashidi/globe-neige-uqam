@@ -10,7 +10,7 @@ const FROST_IMAGE = '/textures/frost_overlay.png'; // ton image de givre (fond t
 const FROST_OPACITY = 0.5;          // transparence du givre le jour (1 = opaque, 0 = invisible)
 const FROST_OPACITY_NIGHT = 0.3;    // … et la nuit
 const FROST_BRIGHTNESS = 1.15;      // un peu plus clair = plus "glace"
-const FROSTED_BLUR = 4;             // flou de vitre givrée sur les bords (0 = désactivé)
+const FROSTED_BLUR = 0;             // flou de vitre givrée sur les bords (0 = désactivé)
 
 // Condensation
 const FOG_COLOR = [205, 218, 234];  // couleur de la buée (gris-bleu, pas blanc pur)
@@ -88,7 +88,7 @@ function addStyles() {
     .ov-hint .spark.s1 { left: 9%; top: 12%; }
     .ov-hint .spark.s2 { right: 5%; bottom: 10%; }
     .ov-hint .spark.s2 { animation-delay: 0.8s; }
-    @keyframes ov-float { 0%,100% { margin-top: 0; } 50% { margin-top: -8px; } }
+    @keyframes ov-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -8px; } }
     @keyframes ov-twinkle { 0%,100% { opacity: 1; transform: scale(1) rotate(0deg); } 50% { opacity: 0.4; transform: scale(0.7) rotate(20deg); } }
   `;
   document.head.appendChild(css);
