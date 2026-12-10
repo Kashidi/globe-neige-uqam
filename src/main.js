@@ -15,6 +15,7 @@ import { createOverlay } from './scene/overlay.js';
 import { createClouds } from './scene/clouds.js';
 import { createSanta } from './scene/santa.js';
 import { createExplore } from './scene/explore.js';
+import { makeRibbonButton } from './scene/ui.js';
 
 createGlobe(scene, renderer);
 loadCampus(scene);
@@ -32,16 +33,11 @@ const clouds = createClouds(scene);
 createPlaque(scene);
 
 // Shake button
-const shakeButton = document.createElement('button');
-shakeButton.textContent = '❄ Secouer';
-Object.assign(shakeButton.style, {
-  position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
-  padding: '10px 22px', fontSize: '16px', borderRadius: '999px', border: 'none',
-  background: '#1b2a4a', color: 'white', cursor: 'pointer',
-  zIndex: '30',
+makeRibbonButton({
+  text: 'Secouer', icon: '/ui/snowflake.svg',
+  position: { bottom: '22px', left: '50%' }, center: true,
+  onClick: () => snow.shake(1),
 });
-shakeButton.onclick = () => snow.shake(1);
-document.body.appendChild(shakeButton);
 
 // Space bar shakes too
 addEventListener('keydown', (e) => { if (e.code === 'Space') snow.shake(1); });

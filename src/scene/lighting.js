@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { glowMaterials, litUniform } from './glow.js';
+import { makeRibbonButton } from './ui.js';
 
 // ---- Tune these ----
 const DAY = { sky: '#9fc4e8', sun: 2.0, sunColor: '#ffffff', ambient: 0.8 };
@@ -30,16 +31,14 @@ export function createDayNight({ scene , snow}) {
   let t = 0;        // current: 0 = day, 1 = night
   let target = 0;   // where it's heading
 
-  // ---- Button ----
-  const button = document.createElement('button');
-  Object.assign(button.style, {
-    position: 'fixed', top: '20px', right: '20px', padding: '10px 18px', fontSize: '16px',
-    borderRadius: '999px', border: 'none', background: '#1b2a4a', color: 'white', cursor: 'pointer', zIndex: '30',
+ // ---- Bouton-ruban Jour / Nuit ----
+  const button = makeRibbonButton({
+    text: 'Nuit', icon: '/ui/moon.png',
+    position: { top: '18px', right: '18px' },
+    onClick: () => { target = target ? 0 : 1; label(); },
   });
-  const label = () => { button.textContent = target ? '☀️ Jour' : '🌙 Nuit'; };
-  button.onclick = () => { target = target ? 0 : 1; label(); };
+  const label = () => button.set(target ? { text: 'Jour', icon: '/ui/sun.svg' } : { text: 'Nuit', icon: '/ui/moon.png' });
   label();
-  document.body.appendChild(button);
 
   function setNight(isNight) { target = isNight ? 1 : 0; label(); }
 

@@ -1,3 +1,5 @@
+import { makeRibbonButton } from './ui.js';
+
 // ===== Effets d'écran : givre sur les bords + condensation à essuyer =====
 // Couches 2D par-dessus la page. Elles ne bloquent jamais les clics :
 // la souris/le doigt est suivi sur toute la fenêtre.
@@ -7,14 +9,14 @@
 const FROST_IMAGE = '/textures/frost_overlay.png'; // ton image de givre (fond transparent)
 const FROST_OPACITY = 0.5;          // transparence du givre le jour (1 = opaque, 0 = invisible)
 const FROST_OPACITY_NIGHT = 0.3;    // … et la nuit
-const FROST_BRIGHTNESS = 1;      // un peu plus clair = plus "glace"
-const FROSTED_BLUR = 0;             // flou de vitre givrée sur les bords (0 = désactivé)
+const FROST_BRIGHTNESS = 1.15;      // un peu plus clair = plus "glace"
+const FROSTED_BLUR = 4;             // flou de vitre givrée sur les bords (0 = désactivé)
 
 // Condensation
 const FOG_COLOR = [205, 218, 234];  // couleur de la buée (gris-bleu, pas blanc pur)
 const FOG_START = 0.9;              // épaisseur de la texture de buée
-const FOG_OPACITY = 1;            // transparence de toute la buée le jour (1 = opaque)
-const FOG_OPACITY_NIGHT = 0.9;     // … et la nuit (plus discrète sur le ciel sombre)
+const FOG_OPACITY = 0.5;            // transparence de toute la buée le jour (1 = opaque)
+const FOG_OPACITY_NIGHT = 0.28;     // … et la nuit (plus discrète sur le ciel sombre)
 const BRUSH = 70;                   // taille du "chiffon" (pixels)
 const SHOW_BUTTON_AT = 0.30;        // part de buée essuyée avant d'afficher le bouton (30 %)
 const IDLE_HINT_MS = 3000;          // temps sans essuyer avant que le message magique apparaisse
@@ -23,38 +25,71 @@ const CORNER_RADIUS = 0.12;         // arrondi des coins de la zone nettoyée (p
 const EDGE_SOFTNESS = 30;           // flou du bord de la zone nettoyée (pixels)
 const CLEAN_DURATION = 1.4;         // durée de l'animation de nettoyage (secondes)
 
-const HINT_TEXT = 'Essuyez la vitre pour révéler la magie';
-const BUTTON_TEXT = '🧽 Nettoyer la vitre';
+const HINT_TEXT = 'Essuyez la vitre<br>pour révéler la magie';   // <br> = retour à la ligne
+const BUTTON_TEXT = 'Nettoyer la vitre';
+const BUTTON_ICON = '/ui/sponge.svg';
 
-// ---------- Styles (pop-up magique et bouton) ----------
+// ---------- Bulle guide : un nuage SVG dessiné à la largeur du texte ----------
+const HINT_FONT = 36;               // taille du texte (Great Vibes)
+const CLOUD = { fill: '#fbfdff', shade: '#dfeaf8', outline: '#8fa9cc' };
+
+// Forme inspirée d'un nuage simple : 6 gros ronds fusionnés + un centre plein.
+// Valeurs en part de la boîte (u = gauche→droite, v = haut→bas, r = rayon / hauteur).
+const PUFFS = [
+  [0.165, 0.50, 0.285],   // rond de gauche
+  [0.845, 0.50, 0.275],   // rond de droite
+  [0.46, 0.35, 0.35],     // gros rond du haut
+  [0.68, 0.38, 0.28],     // rond du haut, à droite
+  [0.40, 0.74, 0.26],     // bas, à gauche
+  [0.63, 0.74, 0.255],    // bas, à droite
+];
+const REF_ASPECT = 1.73;  // largeur / hauteur du nuage de référence
+
+function cloudSVG(W, H) {
+  const o = 3;                                    // épaisseur du contour
+  const m = o + 2;                                // marge pour que le contour ne soit pas coupé
+  const w = W - 2 * m, h = H - 2 * m;
+  const stretch = (w / h) / REF_ASPECT;           // si la boîte est plus large, on étire un peu les ronds
+  const shapes = PUFFS.map(([u, v, r]) =>
+    `<ellipse cx="${m + u * w}" cy="${m + v * h}" rx="${r * h * stretch}" ry="${r * h}"/>`);
+  shapes.push(`<rect x="${m + 0.17 * w}" y="${m + 0.36 * h}" width="${0.68 * w}" height="${0.38 * h}"/>`);
+  const all = shapes.join('');
+  // contour : on dessine tout en épais dessous, puis tout en blanc dessus → un seul contour fusionné
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="ovc" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">
+      <stop offset="0.5" stop-color="${CLOUD.fill}"/><stop offset="1" stop-color="${CLOUD.shade}"/>
+    </linearGradient></defs>
+    <g fill="${CLOUD.outline}" stroke="${CLOUD.outline}" stroke-width="${o * 2}">${all}</g>
+    <g fill="url(#ovc)">${all}</g>
+  </svg>`;
+}
+
+// petite étoile dorée à 4 branches (remplace les ✨)
+const STAR = `<svg viewBox="0 0 40 40" width="26" height="26"><path d="M20 2 Q23 17 38 20 Q23 23 20 38 Q17 23 2 20 Q17 17 20 2 Z"
+  fill="#f5c64a" stroke="#a37a1c" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="20" r="4" fill="#fff6d0"/></svg>`;
+
+// ---------- Styles (bulle guide) ----------
 function addStyles() {
   const css = document.createElement('style');
   css.textContent = `
     .ov-hint {
       position: fixed; left: 50%; top: 50%; z-index: 23; pointer-events: none;
+      padding: 92px 110px 92px; text-align: center;
       transform: translate(-50%, -50%) scale(0.92); opacity: 0;
-      padding: 18px 30px; border-radius: 999px;
-      background: rgba(255,255,255,0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      box-shadow: 0 0 30px rgba(180,210,255,0.8), inset 0 0 12px rgba(255,255,255,0.8);
-      font-family: Georgia, serif; font-size: 24px; color: #2b3a55; white-space: nowrap;
+      font-family: 'Great Vibes', cursive; font-size: ${HINT_FONT}px; line-height: 1.1;
+      color: #2b3a55; white-space: nowrap;
+      filter: drop-shadow(0 0 14px rgba(180,210,255,0.85)) drop-shadow(0 4px 6px rgba(20,40,80,0.25));
       transition: opacity 0.8s, transform 0.8s;
     }
+    .ov-hint .ov-cloud { position: absolute; inset: 0; z-index: -1; }
+    .ov-hint .ov-cloud svg { display: block; }
     .ov-hint.show { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: ov-float 3s ease-in-out infinite; }
-    .ov-hint .spark { display: inline-block; animation: ov-twinkle 1.6s ease-in-out infinite; }
-    .ov-hint .spark:last-child { animation-delay: 0.8s; }
+    .ov-hint .spark { position: absolute; display: block; animation: ov-twinkle 1.6s ease-in-out infinite; }
+    .ov-hint .spark.s1 { left: 9%; top: 12%; }
+    .ov-hint .spark.s2 { right: 5%; bottom: 10%; }
+    .ov-hint .spark.s2 { animation-delay: 0.8s; }
     @keyframes ov-float { 0%,100% { margin-top: 0; } 50% { margin-top: -8px; } }
     @keyframes ov-twinkle { 0%,100% { opacity: 1; transform: scale(1) rotate(0deg); } 50% { opacity: 0.4; transform: scale(0.7) rotate(20deg); } }
-
-    .ov-button {
-      position: fixed; left: 50%; bottom: 90px; z-index: 24;
-      transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-      padding: 12px 26px; border: none; border-radius: 999px; cursor: pointer;
-      background: #ffffff; color: #1b2a4a; font-size: 17px; font-weight: bold;
-      box-shadow: 0 4px 20px rgba(120,170,255,0.6);
-      transition: opacity 0.6s, transform 0.6s;
-    }
-    .ov-button.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-    .ov-button:hover { box-shadow: 0 4px 28px rgba(120,170,255,0.95); }
   `;
   document.head.appendChild(css);
 }
@@ -128,13 +163,26 @@ export function createOverlay() {
   // 4. Pop-up magique + bouton
   const hint = document.createElement('div');
   hint.className = 'ov-hint';
-  hint.innerHTML = `<span class="spark">✨</span> ${HINT_TEXT} <span class="spark">✨</span>`;
+  hint.innerHTML = `<span class="ov-cloud"></span><span class="spark s1">${STAR}</span><span>${HINT_TEXT}</span><span class="spark s2">${STAR}</span>`;
   document.body.appendChild(hint);
+  const cloud = hint.querySelector('.ov-cloud');
+  let cloudW = 0;
+  const drawCloud = () => {
+    const W = Math.round(hint.offsetWidth), H = Math.round(hint.offsetHeight);
+    if (!W || W * 10000 + H === cloudW) return;
+    cloudW = W * 10000 + H;
+    cloud.innerHTML = cloudSVG(W, H);
+  };
+  new ResizeObserver(drawCloud).observe(hint);
+  document.fonts?.ready.then(() => { cloudW = 0; drawCloud(); });
+  drawCloud();
 
-  const button = document.createElement('button');
-  button.className = 'ov-button';
-  button.textContent = BUTTON_TEXT;
-  document.body.appendChild(button);
+  // bouton-ruban (même style que Secouer / Jour / Nuit), caché au départ
+  const button = makeRibbonButton({
+    text: BUTTON_TEXT, icon: BUTTON_ICON, hidden: true, center: true,
+    position: { bottom: '100px', left: '50%' },
+    onClick: () => cleanWindow(),
+  });
 
   // ---- Suivi de la part essuyée (grille légère, pas besoin de lire les pixels) ----
   const GRID_X = 64, GRID_Y = 36;
@@ -209,7 +257,7 @@ export function createOverlay() {
   function cleanWindow() {
     if (cleaned) return;
     cleaned = true;
-    button.classList.remove('show');
+    button.show(false);
     hint.classList.remove('show');
     const start = performance.now();
     const step = (now) => {
@@ -220,7 +268,6 @@ export function createOverlay() {
     };
     requestAnimationFrame(step);
   }
-  button.addEventListener('click', cleanWindow);
 
   // ---- Pop-up : apparaît si l'utilisateur n'essuie pas ----
   let idleTimer = null;
@@ -249,7 +296,7 @@ export function createOverlay() {
 
     hint.classList.remove('show');               // on essuie : le message disparaît…
     scheduleHint();                              // …et revient si on s'arrête trop longtemps
-    if (!cleaned && wipedShare() >= SHOW_BUTTON_AT) button.classList.add('show');
+    if (!cleaned && wipedShare() >= SHOW_BUTTON_AT) button.show(true);
   });
   addEventListener('pointerleave', () => { last = null; });
   addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') last = null; });
