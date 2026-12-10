@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 
 // ---- Réglages ----
+const TURN_MID_FLIGHT = false;   // false = ne se retourne jamais pendant un passage
 const EVERY = [25, 45];        // secondes entre deux passages (min, max)
 const DURATION = 14;           // durée d'un passage (secondes)
 const DISTANCE = 105;          // distance du globe (dans les nuages)
@@ -197,14 +198,16 @@ export function createSanta({ scene, camera }) {
     const fade = Math.min(1, p * 6, (1 - p) * 6);
     material.opacity = fade * Math.min(1, (night - NIGHT_ONLY * 0.8) / 0.2);
 
-    // ne se retourne que s'il va clairement dans l'autre sens pendant un moment
-    // (évite les retournements quand la caméra bouge un peu)
-    screen.copy(pos).project(camera);
-    const dx = (screen.x - prevScreen.x) / Math.max(dt, 1e-4); // vitesse à l'écran
-    const wrongWay = facingRight ? dx < -0.02 : dx > 0.02;
-    oppositeTime = wrongWay ? oppositeTime + dt : 0;
-    if (oppositeTime > 0.5) { setFacing(!facingRight); oppositeTime = 0; }
-    prevScreen.copy(screen);
+    // Par défaut, il garde le sens choisi au départ pendant tout le passage : aucun retournement.
+    // (Mettre TURN_MID_FLIGHT à true pour qu'il se retourne si la caméra fait le tour.)
+    if (TURN_MID_FLIGHT) {
+      screen.copy(pos).project(camera);
+      const dx = (screen.x - prevScreen.x) / Math.max(dt, 1e-4); // vitesse à l'écran
+      const wrongWay = facingRight ? dx < -0.15 : dx > 0.15;
+      oppositeTime = wrongWay ? oppositeTime + dt : 0;
+      if (oppositeTime > 1.5) { setFacing(!facingRight); oppositeTime = 0; }
+      prevScreen.copy(screen);
+    }
 
     // une étincelle derrière le traîneau de temps en temps
     nextSpark -= dt;

@@ -16,6 +16,7 @@ import { createClouds } from './scene/clouds.js';
 import { createSanta } from './scene/santa.js';
 import { createExplore } from './scene/explore.js';
 import { makeRibbonButton } from './scene/ui.js';
+import { celebrateLater } from './scene/celebrate.js';
 
 createGlobe(scene, renderer);
 loadCampus(scene);
@@ -60,7 +61,7 @@ snow.push = (ax, ay, az, dt) => {
 
 // quand tout est trouvé : une grosse secousse de neige pour fêter ça
 explore.onAllDone(() => snow.shake(1));
-
+explore.onAllDone(celebrateLater);
 
 
 

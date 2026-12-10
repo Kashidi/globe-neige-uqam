@@ -11,7 +11,7 @@ const HEIGHT = 66;                    // hauteur d'un bouton (pixels)
 const BAND_TOP = 0.08, BAND_BOTTOM = 0.82;
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap';
 
-const COLORS = {
+export const COLORS = {
   red:      { band: '#b8363c', back: '#7c1f25', ball: '#8f262c', stripe: '#f4e4c4', text: '#fff6e6', textShadow: '#5a1015' },
   green:    { band: '#2f7546', back: '#1b4a2b', ball: '#245c37', stripe: '#f4e4c4', text: '#fff6e6', textShadow: '#0f2c19' },
   gold:     { band: '#d6a13a', back: '#9a6c1c', ball: '#c48f2c', stripe: '#fff1c4', text: '#4a2c06', textShadow: '#fbe3a0' },
@@ -68,7 +68,7 @@ function bell(x, y, r) {
 }
 
 // ---------- la bannière complète pour une largeur W × H ----------
-function bannerSVG(W, H, c, deco) {
+export function bannerSVG(W, H, c, deco) {
   const top = H * BAND_TOP, bottom = H * BAND_BOTTOM; // haut et bas de la bande
   const x0 = deco ? H * 0.42 : H * 0.3, x1 = W - x0; // bords de la bande
   const fold = H * 0.2;                             // bouts repliés derrière
