@@ -12,6 +12,7 @@ import { createDayNight } from './scene/lighting.js';
 import { createBloom } from './scene/bloom.js';
 import { createPlaque } from './scene/plaque.js';
 import { createOverlay } from './scene/overlay.js';
+import { createClouds } from './scene/clouds.js';
 
 createGlobe(scene, renderer);
 loadCampus(scene);
@@ -25,6 +26,7 @@ const bloom = createBloom({ renderer, scene, camera });
 const snow = createSnow({ scene, controls });
 const dayNight = createDayNight({ scene, snow });
 const grab = createGrab({ camera, controls, renderer, snow }); // needs snow, so it comes after
+const clouds = createClouds(scene);
 createPlaque(scene);
 
 // Shake button
@@ -53,5 +55,7 @@ renderer.setAnimationLoop(() => {
   dayNight.update(dt);
   bloom.setNight(dayNight.t);  // glow follows the day/night transition
   overlay.setNight(dayNight.t);
+  clouds.update(dt);
+  clouds.setNight(dayNight.t);
   bloom.render();
 });
