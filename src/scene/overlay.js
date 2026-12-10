@@ -13,7 +13,7 @@ const FROSTED_BLUR = 4;             // flou de vitre givrée sur les bords (0 = 
 // Condensation
 const FOG_COLOR = [205, 218, 234];  // couleur de la buée (gris-bleu, pas blanc pur)
 const FOG_START = 0.9;              // épaisseur de la texture de buée
-const FOG_OPACITY = 2;            // transparence de toute la buée le jour (1 = opaque)
+const FOG_OPACITY = 1;            // transparence de toute la buée le jour (1 = opaque)
 const FOG_OPACITY_NIGHT = 0.9;     // … et la nuit (plus discrète sur le ciel sombre)
 const BRUSH = 70;                   // taille du "chiffon" (pixels)
 const SHOW_BUTTON_AT = 0.30;        // part de buée essuyée avant d'afficher le bouton (30 %)
