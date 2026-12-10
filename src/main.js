@@ -11,6 +11,7 @@ import { createGrab } from './scene/grab.js';
 import { createDayNight } from './scene/lighting.js';
 import { createBloom } from './scene/bloom.js';
 import { createPlaque } from './scene/plaque.js';
+import { createOverlay } from './scene/overlay.js';
 
 createGlobe(scene, renderer);
 loadCampus(scene);
@@ -19,7 +20,7 @@ const metro = createMetro({ scene, camera, renderer });
 loadStation(scene).then((station) => {
   station.attach(metro.screenGroup); // screen + light now move with the station
 });
-
+const overlay = createOverlay();
 const bloom = createBloom({ renderer, scene, camera });
 const snow = createSnow({ scene, controls });
 const dayNight = createDayNight({ scene, snow });
@@ -33,6 +34,7 @@ Object.assign(shakeButton.style, {
   position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
   padding: '10px 22px', fontSize: '16px', borderRadius: '999px', border: 'none',
   background: '#1b2a4a', color: 'white', cursor: 'pointer',
+  zIndex: '30',
 });
 shakeButton.onclick = () => snow.shake(1);
 document.body.appendChild(shakeButton);
@@ -50,5 +52,6 @@ renderer.setAnimationLoop(() => {
   snow.update(dt);
   dayNight.update(dt);
   bloom.setNight(dayNight.t);  // glow follows the day/night transition
+  overlay.setNight(dayNight.t);
   bloom.render();
 });

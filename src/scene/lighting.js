@@ -34,7 +34,7 @@ export function createDayNight({ scene , snow}) {
   const button = document.createElement('button');
   Object.assign(button.style, {
     position: 'fixed', top: '20px', right: '20px', padding: '10px 18px', fontSize: '16px',
-    borderRadius: '999px', border: 'none', background: '#1b2a4a', color: 'white', cursor: 'pointer',
+    borderRadius: '999px', border: 'none', background: '#1b2a4a', color: 'white', cursor: 'pointer', zIndex: '30',
   });
   const label = () => { button.textContent = target ? '☀️ Jour' : '🌙 Nuit'; };
   button.onclick = () => { target = target ? 0 : 1; label(); };
