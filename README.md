@@ -33,4 +33,4 @@ npm run dev
 
 ## Crédits
 
-- Sons et images externes : _(à compléter si applicable)_
+- Sons et images externes :[ _(Audio de la STM)_](https://www.youtube.com/watch?v=RqjujiiDTDk) [ _(Audio de la cloche)_](https://www.youtube.com/watch?v=Hj_htMCozf8)
