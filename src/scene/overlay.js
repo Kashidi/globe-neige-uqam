@@ -7,8 +7,8 @@
 const FROST_IMAGE = '/textures/frost_overlay.png'; // ton image de givre (fond transparent)
 const FROST_OPACITY = 0.5;          // transparence du givre le jour (1 = opaque, 0 = invisible)
 const FROST_OPACITY_NIGHT = 0.3;    // … et la nuit
-const FROST_BRIGHTNESS = 1.15;      // un peu plus clair = plus "glace"
-const FROSTED_BLUR = 4;             // flou de vitre givrée sur les bords (0 = désactivé)
+const FROST_BRIGHTNESS = 1;      // un peu plus clair = plus "glace"
+const FROSTED_BLUR = 0;             // flou de vitre givrée sur les bords (0 = désactivé)
 
 // Condensation
 const FOG_COLOR = [205, 218, 234];  // couleur de la buée (gris-bleu, pas blanc pur)
