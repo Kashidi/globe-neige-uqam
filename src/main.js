@@ -17,10 +17,12 @@ import { createSanta } from './scene/santa.js';
 import { createExplore } from './scene/explore.js';
 import { makeRibbonButton } from './scene/ui.js';
 import { celebrateLater } from './scene/celebrate.js';
+import { loadSnowflakes } from './scene/snowflakes.js';
 
 createGlobe(scene, renderer);
 loadCampus(scene);
 loadWindows(scene);
+loadSnowflakes(scene);
 const metro = createMetro({ scene, camera, renderer });
 loadStation(scene).then((station) => {
   station.attach(metro.screenGroup); // screen + light now move with the station

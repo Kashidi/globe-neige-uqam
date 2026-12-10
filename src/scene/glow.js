@@ -16,6 +16,9 @@ export const GLOWS = [
   { rgb: [238, 0, 0],     tint: '#ff3030', level: 0.75, random: false }, // red ornaments
   { rgb: [255, 153, 0],   tint: '#ffaa22', level: 0.75, random: false }, // golden ornaments
   { rgb: [51, 0, 255],    tint: '#5a4dff', level: 0.85, random: false }, // blue ornaments
+  // SnowFlakes
+  { rgb: [168, 204, 204], tint: '#bff4ff', level: 0.6,  random: false },
+  { rgb: [155, 206, 206], tint: '#8fe6ff', level: 0.6,  random: false },
 ];
 const TOLERANCE = 2; // how close a palette colour must be to count as a match
  
