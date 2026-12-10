@@ -13,6 +13,8 @@ import { createBloom } from './scene/bloom.js';
 import { createPlaque } from './scene/plaque.js';
 import { createOverlay } from './scene/overlay.js';
 import { createClouds } from './scene/clouds.js';
+import { createSanta } from './scene/santa.js';
+import { createExplore } from './scene/explore.js';
 
 createGlobe(scene, renderer);
 loadCampus(scene);
@@ -44,6 +46,28 @@ document.body.appendChild(shakeButton);
 // Space bar shakes too
 addEventListener('keydown', (e) => { if (e.code === 'Space') snow.shake(1); });
 
+
+const santa = createSanta({ scene, camera });
+const explore = createExplore();
+
+// le père Noël coche sa ligne quand on le voit
+santa.onSeen(() => explore.complete('santa'));
+
+// secouer : le bouton, la barre d'espace, ou saisir le globe et le bouger fort
+const originalShake = snow.shake;
+snow.shake = (...args) => { explore.complete('shake'); return originalShake(...args); };
+const originalPush = snow.push;
+snow.push = (ax, ay, az, dt) => {
+  if (Math.hypot(ax, ay, az) > 60) explore.complete('shake');
+  return originalPush(ax, ay, az, dt);
+};
+
+// quand tout est trouvé : une grosse secousse de neige pour fêter ça
+explore.onAllDone(() => snow.shake(1));
+
+
+
+
 // ===== ANIMATION LOOP (the only one) =====
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -57,5 +81,12 @@ renderer.setAnimationLoop(() => {
   overlay.setNight(dayNight.t);
   clouds.update(dt);
   clouds.setNight(dayNight.t);
+    santa.setNight(dayNight.t);
+  santa.update(dt);
+
+  // les autres découvertes
+  if (overlay.wipedShare() > 0.3) explore.complete('wipe');
+  if (dayNight.t > 0.9) explore.complete('night');
+  if (metro.stopRequested) explore.complete('metro');
   bloom.render();
 });

@@ -306,5 +306,5 @@ export function createMetro({ scene, camera, renderer }) {
     });
   }
  
-  return { update, cars, screenGroup };
+   return { update, cars, screenGroup, get stopRequested() { return stopRequested; } };
 }
